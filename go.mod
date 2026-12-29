@@ -1,6 +1,6 @@
 module github.com/dmatryx/go-test-summary-example
 
-go 1.21.1
+go 1.27.5
 
 require github.com/stretchr/testify v1.8.4
 

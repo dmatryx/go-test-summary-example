@@ -2,28 +2,49 @@ name: on-push-test-app-with-shorter-summary
 
 on: push
 
+permissions:
+  contents: read
+
 jobs:
   test-app:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout Repo
 
-      - name: Setup Go 1.21.0
-        uses: actions/setup-go@v5
+      - name: Setup Go
+        uses: actions/setup-go@v7
         with:
-          go-version: '^1.21.0'
+          go-version-file: go.mod
 
-      - name: Go Test -> Summary
-        uses: dmatryx/go-test-summary@v1.1
+      # Tests and summary only: every extra check is switched off
+      - name: Go Test -> Summary (one path)
+        uses: dmatryx/go-test-summary@4fa882f9da46490f6d3e2da5926e33b2b206bdaf
         with:
           hideUntestedPackages: true
           testDirectories: second-app
+          tidy: false
+          format: false
+          vet: false
+          race: false
+          govulncheck: false
+          report: false
+          # Needed because the action is used twice in this job
+          artifactName: short-one-path
 
-      - name: Go Test -> Summary
-        uses: dmatryx/go-test-summary@v1.1
+      # Several paths in one job, collated into one summary
+      - name: Go Test -> Summary (several paths)
+        if: ${{ !cancelled() }}
+        uses: dmatryx/go-test-summary@4fa882f9da46490f6d3e2da5926e33b2b206bdaf
         with:
           hideUntestedPackages: true
           testDirectories: |-
             .
             second-app
+          tidy: false
+          format: false
+          vet: false
+          race: false
+          govulncheck: false
+          report: false
+          artifactName: short-several-paths
