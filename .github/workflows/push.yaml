@@ -32,9 +32,8 @@ jobs:
           go-version-file: go.mod
 
       # Tidy, gofmt, vet, race tests and govulncheck, then uploads the results and adds a check run.
-      # Pinned to a commit until the next release of the action.
       - name: Go Test -> Summary
-        uses: dmatryx/go-test-summary@4fa882f9da46490f6d3e2da5926e33b2b206bdaf
+        uses: dmatryx/go-test-summary@v2
         with:
           testDirectories: ${{ matrix.path }}
           artifactName: test-results-${{ matrix.name }}

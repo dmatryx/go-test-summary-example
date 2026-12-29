@@ -19,7 +19,7 @@ jobs:
 
       # Tests and summary only: every extra check is switched off
       - name: Go Test -> Summary (one path)
-        uses: dmatryx/go-test-summary@4fa882f9da46490f6d3e2da5926e33b2b206bdaf
+        uses: dmatryx/go-test-summary@v2
         with:
           hideUntestedPackages: true
           testDirectories: second-app
@@ -35,7 +35,7 @@ jobs:
       # Several paths in one job, collated into one summary
       - name: Go Test -> Summary (several paths)
         if: ${{ !cancelled() }}
-        uses: dmatryx/go-test-summary@4fa882f9da46490f6d3e2da5926e33b2b206bdaf
+        uses: dmatryx/go-test-summary@v2
         with:
           hideUntestedPackages: true
           testDirectories: |-
