@@ -2,22 +2,53 @@ name: on-push-test-and-build-app
 
 on: push
 
+permissions:
+  contents: read
+  # For the test results check run
+  checks: write
+
 jobs:
-  test-and-build-app:
+  test:
+    name: Test (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      # Let every path report, even when another fails
+      fail-fast: false
+      matrix:
+        include:
+          - name: example
+            path: internal/example
+          - name: untested
+            path: internal/untested
+          - name: second-app
+            path: second-app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         name: Checkout Repo
 
-      - name: Setup Go 1.21.0
-        uses: actions/setup-go@v5
+      - name: Setup Go
+        uses: actions/setup-go@v7
         with:
-          go-version: '^1.21.0'
+          go-version-file: go.mod
 
+      # Tidy, gofmt, vet, race tests and govulncheck, then uploads the results and adds a check run.
       - name: Go Test -> Summary
-        uses: dmatryx/go-test-summary@v1.1
+        uses: dmatryx/go-test-summary@v2
         with:
-          testDirectories: .
+          testDirectories: ${{ matrix.path }}
+          artifactName: test-results-${{ matrix.name }}
+          reportName: Go tests (${{ matrix.name }})
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        name: Checkout Repo
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
 
       - name: Build
         run: CGO_ENABLED=0 GOOS=linux go build -o go-test-summary-example .
